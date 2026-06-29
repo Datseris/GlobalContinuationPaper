@@ -1,0 +1,31 @@
+name = "GlobalContinuationPaper"
+authors = ["George Datseris"]
+
+[deps]
+Attractors = "f3fd9213-ca85-4dba-9dfd-7fc91308fec7"
+BenchmarkTools = "6e4b80f9-dd63-53aa-95a3-0cdb28fa8baf"
+BifurcationKit = "0f109fa4-8a5d-4b75-95aa-f515264e7665"
+BijectiveHilbert = "91e7fc40-53cd-4118-bd19-d7fcd1de2a54"
+CairoMakie = "13f3f980-e62b-5c42-98c6-ff1f3baf88f0"
+DiffEqCallbacks = "459566f4-90b8-5000-8ac3-15dfb0a30def"
+Distances = "b4f34e82-e78d-54a5-968a-f98e89d6e8f7"
+Distributions = "31c24e10-a181-5473-b8eb-7969acd0382f"
+DrWatson = "634d3b9d-ee7a-5ddf-bec9-22491ea816e1"
+DynamicalSystems = "61744808-ddfa-5f27-97ff-6e42cc95d634"
+DynamicalSystemsBase = "6e36e845-645a-534a-86f2-f5d4aa5a06b4"
+GLMakie = "e9467ef8-e4e7-5192-8a1a-b1aee30e663a"
+JLD2 = "033835bb-8acc-5ee8-8aae-3f567f8a3819"
+MakieForProjects = "24dc64cf-9d0d-406f-af0b-13a4c1186bb2"
+MultiParamContinuation = "f08f8c4f-38fd-45fe-94e7-4d39a6d709c5"
+OrdinaryDiffEqRosenbrock = "43230ef6-c299-4910-a778-202eb28ce4ce"
+OrdinaryDiffEqTsit5 = "b1df2697-797e-41e3-8120-5422d3b24e4a"
+OrdinaryDiffEqVerner = "79d7bb75-1356-48c1-b8c0-6832512096c2"
+ProgressMeter = "92933f4c-e287-5a05-a399-4b506db050ca"
+RecurrenceAnalysis = "639c3291-70d9-5ea2-8c5b-839eba1ee399"
+Setfield = "efcf1570-3423-57d1-acb7-fd33fddbac46"
+Static = "aedffcd0-7271-4cad-89d0-dc628f76c6d3"
+
+[compat]
+BijectiveHilbert = "0.6.1"
+DynamicalSystemsBase = "3.19.1"
+julia = "1.11.6"
