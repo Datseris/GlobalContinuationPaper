@@ -2,6 +2,7 @@ using DrWatson
 @quickactivate "FrameworkGlobalStability"
 using Attractors
 using OrdinaryDiffEqVerner
+import SciMLLogging
 
 # Neural mass model as in
 # https://bifurcationkit.github.io/BifurcationKitDocs.jl/stable/tutorials/ode/tutorialsODE/#Neural-mass-equation-(Hopf-aBS)
@@ -23,7 +24,7 @@ z0 = [10.0, 0.982747, 0.367876]
 
 # Use `verbose = false` option because there are unstable initial conditions
 neural_mass = CoupledODEs(neural_mass_rule, z0, p0;
-	diffeq = (verbose = false, alg = Vern9(), abstol = 1e-9, reltol = 1e-9)
+	diffeq = (verbose = SciMLLogging.None(), alg = Vern9(), abstol = 1e-9, reltol = 1e-9)
 )
 
 # Compute attractors at a range with multstability

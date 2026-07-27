@@ -1,7 +1,6 @@
 using DrWatson
 @quickactivate "GlobalContinuationPaper"
 include(srcdir("theme.jl"))
-include(srcdir("predefined_systems.jl"))
 using Attractors
 
 using Random: shuffle!, Xoshiro
@@ -150,4 +149,4 @@ label_axes!(axs; add_box = false, halign = :left)
 
 display(fig)
 # save(joinpath(@__DIR__, filename), fig)
-wsave(papersdir("rnn_example"), fig)
+# wsave(papersdir("rnn_example"), fig)

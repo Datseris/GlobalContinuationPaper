@@ -1,5 +1,5 @@
 using DrWatson
-@quickactivate "GlobalContinuationPaper"
+@quickactivate "GlobalContinuationSelling"
 using DynamicalSystems
 using OrdinaryDiffEqVerner: Vern9
 using Distributions
@@ -7,7 +7,7 @@ using LinearAlgebra: I
 using Statistics: mean
 
 include(srcdir("theme.jl"))
-include(srcdir("produce_or_load_ext.jl"))
+include(srcdir("produce_or_load_ext_am.jl"))
 
 # ===========================================================================
 # Population model: two-habitat system with Allee effect
@@ -30,8 +30,8 @@ population_params = [
 ]
 
 function population_rule(X, params, t)
-    X1, X2 = X
-    K1, r1, a1, r2, a2, K2, d = params
+    X1, X2 = Tuple(X)
+    K1, r1, a1, r2, a2, K2, d = Tuple(params)
     dX1 = r1 * X1 * (1 - X1/K1) * (X1 - a1) + d * (X2 - X1)
     dX2 = r2 * X2 * (1 - X2/K2) * (X2 - a2) + d * (X1 - X2)
     return SVector(dX1, dX2)
@@ -112,42 +112,26 @@ function run_aggregated_continuation(
         finite_time  = 500.0,
         samples_per_parameter = 10_000,
     )
-    featurizer_arg   = aggregate ? biomass_featurizer : nothing
-    group_config_arg = aggregate ? agg_config : nothing
+    # First merge the attractors into groups (consistent IDs across the parameter range),
+    # then compute the stability measures treating each merged group as a single attractor.
+    if aggregate
+        agg_attractors_cont, _ = aggregate_continuation(
+            attractors_cont, biomass_featurizer, agg_config
+        )
+    else
+        agg_attractors_cont = attractors_cont
+    end
 
-    ics = [sampler() for _ in 1:samples_per_parameter]
+    ics = [copy(sampler()) for _ in 1:samples_per_parameter]
 
     agg_nls = stability_measures_along_continuation(
-        ds, attractors_cont, pcurve, ics;
+        ds, agg_attractors_cont, pcurve, ics;
         ε,
         proximity_mapper_options = proximity_kwargs,
         weighting_distribution,
         finite_time,
-        featurizer   = featurizer_arg,
-        group_config = group_config_arg,
         show_progress = true,
     )
-
-    if aggregate
-        agg_attractors_cont = map(attractors_cont) do attractors
-            isempty(attractors) && return attractors
-            ids    = collect(keys(attractors))
-            labels = group_features([biomass_featurizer(attractors[id]) for id in ids], agg_config)
-            merged = Dict{keytype(attractors), valtype(attractors)}()
-            for (old_id, new_id) in zip(ids, labels)
-                if haskey(merged, new_id)
-                    merged[new_id] = StateSpaceSet(
-                        vcat(collect(merged[new_id]), collect(attractors[old_id]))
-                    )
-                else
-                    merged[new_id] = attractors[old_id]
-                end
-            end
-            return merged
-        end
-    else
-        agg_attractors_cont = attractors_cont
-    end
 
     return agg_nls, agg_attractors_cont
 end
@@ -209,14 +193,14 @@ prange = range(pstart, pend; step = pstep)
 
 function get_basins_attractors(ds, p, grid)
     set_parameter!(ds, 1, p)
-    bmap = AttractorsViaRecurrences(
+    mapper = BasinMapRecurrences(
         ds, grid;
         consecutive_recurrences     = 1000,
         consecutive_attractor_steps = 10,
         consecutive_lost_steps      = 100_000,
         attractor_locate_steps      = 1000,
     )
-    return convergence_and_basins_of_attraction(bmap, grid)
+    return convergence_and_basins_of_attraction(mapper, grid)
 end
 
 # ===========================================================================
@@ -283,7 +267,7 @@ p_mi_paper    = prange[cld(length(prange), 2)]
 p_hi_paper    = last(prange)
 p_snaps_paper = [p_lo_paper, p_mi_paper, p_hi_paper]
 
-fig_paper = Figure(; size = (round(Int, figwidth * 0.43), round(Int, figwidth * 0.50)), fontsize = 12)
+fig_paper = Figure(; size = (round(Int, figwidth * 0.43), round(Int, figwidth * 0.50)), fontsize = _FONTSIZE)
 gl_p      = fig_paper[1, 1] = GridLayout()
 
 basin_axs = [
@@ -291,7 +275,7 @@ basin_axs = [
         xlabel    = i == 3 ? L"X_1" : "",
         ylabel    = L"X_2",
         title     = "K₁ = $(p_snaps_paper[i])",
-        titlesize = 10,
+        titlesize = _LABELSIZE,
     ) for i in 1:3
 ]
 
@@ -299,6 +283,7 @@ measure_axs = [
     Axis(gl_p[i, 2];
         xlabel = i == 3 ? L"K_1" : "",
         ylabel = nls_labels[chosen_paper_measures[i]],
+        xticks = [0.89, 0.895, 0.90, 0.905],   # drop the 0.910 tick (cut off at the right edge)
     ) for i in 1:3
 ]
 
@@ -380,8 +365,10 @@ leg_labels_paper = ["Surviving (A)", "Surviving (B)", "Extinction", "Functioning
 Legend(fig_paper[2, 1],
     leg_elems, leg_labels_paper;
     orientation  = :horizontal,
+    nbanks       = 2,
     framevisible = false,
     patchsize    = (14, 5),
+    colgap       = 10,
     padding      = (3, 3, 3, 3),
 )
 

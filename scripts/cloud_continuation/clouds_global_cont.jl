@@ -26,3 +26,21 @@ rowgap!(gl, 3)
 display(fig)
 
 wsave(papersdir("cloud_continuation.png"), fig)
+
+acont: 15-element Vector{Dict...}:
+ Dict(2 => 5dim Set, 1 => 5dim Set)
+ Dict(2 => 5dim Set, 1 => 5dim Set)
+ Dict(2 => 5dim Set, 1 => 5dim Set)
+ Dict(2 => 5dim Set, 1 => 5dim Set)
+ Dict(2 => 5dim Set, 1 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+ Dict(2 => 5dim Set)
+
+
+# alternative: use `continuation_series`
+

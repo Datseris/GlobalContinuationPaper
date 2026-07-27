@@ -79,15 +79,14 @@ br_pocoll = @time BifurcationKit.continuation(
 	# we want to branch form the 4th bif. point
 	br, 4, opts_po_cont,
 	# we want to use the Collocation method to locate PO, with polynomial degree 4
-	PeriodicOrbitOCollProblem(50, 4; meshadapt = true);
+	BK.Collocation(50, 4; meshadapt = true);
 	# regular continuation options
 	args_po...
 )
 
-# Wow, this takes 20 seconds or so.
-# Our entire algorithm takes 1 second, including finding the fractions...
+# Wow, this takes 20 seconds or so (for a single initial condition)
 
-# okay now lets plot the new branch.
+# okay now we collect the new branch
 p = br_pocoll.param
 E = br_pocoll.max
 isstable = br_pocoll.stable

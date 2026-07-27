@@ -3,7 +3,7 @@ ENV["COLORSCHEME"] = "JuliaDynamics" # or others, see docs
 ENV["BGCOLOR"] = :white        # anything for `backgroundcolor` of Makie
 ENV["AXISCOLOR"] = :black            # color of all axis elements (labels, spines, ticks)
 
-using CairoMakie, MakieForProjects # this has now set the theme already!
+using Makie, MakieForProjects # this has now set the theme already!
 # you may further edit the set theme by using
 figwidth = 1200 # row length matching full page length
 figheight = 300 # the height of a single panel

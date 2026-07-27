@@ -3,6 +3,8 @@ using DrWatson
 include(srcdir("theme.jl"))
 include(srcdir("hilbert_pcurve.jl"))
 using Attractors
+using Statistics: mean
+
 
 # Apply now to the predator prey! First create the basins
 function predator_prey_hollingIII_alle(u, p, t)
@@ -55,7 +57,7 @@ xg = range(0.01, 1.1; length = gridlen)
 yg = range(0.001, 0.1; length = gridlen)
 ics = [[x, y] for x in xg for y in yg]
 
-pcurve_spec = ["C" => (0.35, 0.45, 2^3), "E" => (0.3, 0.5, 2^3)]
+pcurve_spec = ["C" => (0.35, 0.45, 2^7), "E" => (0.3, 0.5, 2^7)]
 pcurve_sparse = hilbert_pcurve(pcurve_spec)
 
 matcher = MatchBySSSetDistance(use_vanished = false)
@@ -66,7 +68,6 @@ fractions_cont_sparse, attractors_cont_sparse = global_continuation(gca, pcurve_
 # %% Perform a higher density continuation
 filename = datadir("hilbert_continuation", "predprey_dense.jld2")
 
-using Statistics: mean
 function ppha_set_distance(A, B)
     a = mean(A)
     b = mean(B)
@@ -75,21 +76,25 @@ end
 ppha_distance(a, b = [0, 0]) = sqrt((a[1]-b[1])^2 + ((a[2] - b[2])/ymax)^2)
 
 if !(isfile(filename))
-    pcurve_spec = ["C" => (0.35, 0.45, 2^7), "E" => (0.3, 0.5, 2^7)]
+    pcurve_spec = ["C" => (0.35, 0.45, 2^6), "E" => (0.3, 0.5, 2^6)]
     pcurve = hilbert_pcurve(pcurve_spec)
 
     accumulator = StabilityMeasuresAccumulator(bmap; distance = ppha_set_distance)
     matcher = MatchBySSSetDistance(use_vanished = true)
     gca = AttractorSeedContinueMatch(accumulator)
-    quantifiers_cont, attractors_cont = global_continuation(gca, pcurve, ics)
+    quantifiers_cont, attractors_cont = global_continuation(gca, pcurve, ics);
 
     data = @strdict pcurve quantifiers_cont attractors_cont
     wsave(filename, data)
 else
     data = wload(filename)
     @unpack pcurve, quantifiers_cont, attractors_cont = data
-end
+end 
 
+    
+#! for 2^7 points each parameter: 135.574 s (18651245813 allocations: 431.43 GiB
+#! for 2^6 points each parameter:  33.733 s (4665232230 allocations: 107.91 GiB)
+#! for 2^4 points each parameter: 2.359 s (292442605 allocations: 6.77 GiB)
 # %% Compose final figure
 fractions_cont = quantifiers_cont["basin_fraction"]
 mcs_cont = quantifiers_cont["minimal_critical_shock_magnitude"]

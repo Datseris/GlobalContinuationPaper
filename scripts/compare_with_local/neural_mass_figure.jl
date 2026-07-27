@@ -11,7 +11,7 @@ include("neural_mass_attractors.jl")
 fig = Figure(size = (figwidth, 1.5figheight))
 
 axsb = axesgrid!(fig[:, 1], 2, 1; sharex = true, xlabels = "parameter",
-ylabels = ["max(A), step 1", "max(A), step 2"])
+ylabels = ["max(E), step 1", "max(E), step 2"])
 
 # Bifurcationkit plot:
 
@@ -99,13 +99,12 @@ for sp in br_pocoll.γ.specialpoint
 end
 
 axislegend(ax, legend_elements, legend_entries;
-    position = :lt, patchsize = (30.0f0, 20.0f0), unique = true, merge = true
+    position = :rt, patchsize = (30.0f0, 20.0f0), unique = true, merge = true
 
 )
 
 # Attractors.jl plot
 # (damn, it is so much simpler...)
-
 
 colors = Dict(-1 => COLORS[5], 1 => COLORS[2], 2 => COLORS[1], 3 => COLORS[4], 4 => COLORS[3])
 kwargs = (
@@ -115,9 +114,8 @@ kwargs = (
 )
 # labels = Dict(-1 => "diverge", 1 => "fixed point", 2 => "limit cycle", 3 => "fixed point"),
 
-
 axsa = axesgrid!(fig[:, 2], 3, 1; sharex = true, xlabels = "parameter",
-    ylabels = ["basin radius", "basin %", "max(A)", ]
+    ylabels = ["basin radius", "basin %", "max(E)", ]
 )
 
 # Right column is Attractors.jl
@@ -148,8 +146,8 @@ for ax in vcat(axsb, axsa)
     ax.xticks = -2:0.2:-1
 end
 
-label_axes!(axsb; add_box = true)
-label_axes!(axsa; labels = range('c'; step = 1, length = 3), add_box = true)
+label_axes!(axsb; add_box = false, halign = :left)
+label_axes!(axsa; labels = range('c'; step = 1, length = 3), add_box = false, halign = :left)
 axsb[1].title = "local continuation & bifurcation analysis"
 axsa[1].title = "global continuation (ASCM)"
 
@@ -163,4 +161,4 @@ display(fig)
 # _larger_ than the hopf bifurcation parameter.
 
 # %%
-wsave(papersdir("comparison_with_local.png"), fig)
+wsave(papersdir("comparison_with_local_raw.png"), fig)
